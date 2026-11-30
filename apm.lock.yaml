@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-11-20T10:24:28.305136+00:00'
+generated_at: '2026-11-30T10:47:03.200491+00:00'
 dependencies: []
 deployments:
 - kind: project-relative
@@ -28,7 +28,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:9510dc7e7bcbec74d9dd04a445efbfad53972f2297a9788183f49e0714b9d0ae
+  content_hash: sha256:dc76fbb51ee01d3a1c3e7f76cf5cc0898840a684bd8f6b3775475f1d2fc2b57b
 - kind: project-relative
   target: agents
   value: .agents/skills/rfhub-connect/evals/eval_queries.json
@@ -118,7 +118,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:dde056679ac66ffdab623cc98030bf095c1865b4b6b2ee7fe1561a7c182bfe51
+  content_hash: sha256:255b69d2fddb4bdca279a20272ad3a2b805b9be51c1473ef368c207731e8abf9
 - kind: project-relative
   target: agents
   value: .agents/skills/rfhub-queue/evals/eval_queries.json
@@ -418,6 +418,15 @@ deployments:
   content_hash: sha256:56fc9d5a632267dc6c8543fab566cb2c1b38ed6749754967a31db3a7bc7eaafe
 - kind: project-relative
   target: claude
+  value: .claude/rules/rfhub-delivery-prechecks.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:377bcac479b22f2359e7d994ed3cb84586f23ad67519974294d243819ecf814d
+- kind: project-relative
+  target: claude
   value: .claude/rules/rfhub-failure-evidence.md
   runtime: null
   scope: project
@@ -487,7 +496,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:f88d3d3310378614c4c0b8025c9a8e05190e26b85744fb845377daffb1e62b73
+  content_hash: sha256:d007dbe734b10568aac3acf822a0e609dfa8a1cd3e489b648e55c0f7b47ddc35
 - kind: project-relative
   target: claude
   value: .claude/skills/rfhub-atdd/evals/eval_queries.json
@@ -523,7 +532,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:9510dc7e7bcbec74d9dd04a445efbfad53972f2297a9788183f49e0714b9d0ae
+  content_hash: sha256:dc76fbb51ee01d3a1c3e7f76cf5cc0898840a684bd8f6b3775475f1d2fc2b57b
 - kind: project-relative
   target: claude
   value: .claude/skills/rfhub-connect/evals/eval_queries.json
@@ -703,7 +712,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:dde056679ac66ffdab623cc98030bf095c1865b4b6b2ee7fe1561a7c182bfe51
+  content_hash: sha256:255b69d2fddb4bdca279a20272ad3a2b805b9be51c1473ef368c207731e8abf9
 - kind: project-relative
   target: claude
   value: .claude/skills/rfhub-queue/evals/eval_queries.json
@@ -1084,6 +1093,15 @@ deployments:
   content_hash: sha256:56fc9d5a632267dc6c8543fab566cb2c1b38ed6749754967a31db3a7bc7eaafe
 - kind: project-relative
   target: cursor
+  value: .cursor/rules/rfhub-delivery-prechecks.mdc
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:90898f8e0518bfe6275f1704de82a7cd301ddc2fef3333d1b748a5f36597ad64
+- kind: project-relative
+  target: cursor
   value: .cursor/rules/rfhub-failure-evidence.mdc
   runtime: null
   scope: project
@@ -1144,7 +1162,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:f88d3d3310378614c4c0b8025c9a8e05190e26b85744fb845377daffb1e62b73
+  content_hash: sha256:d007dbe734b10568aac3acf822a0e609dfa8a1cd3e489b648e55c0f7b47ddc35
 - kind: project-relative
   target: legacy
   value: .agents/skills/rfhub-atdd/evals/eval_queries.json
@@ -1379,6 +1397,24 @@ deployments:
   - .
   active_owner: .
   content_hash: null
+- kind: uri
+  target: mcp
+  value: rf-hub
+  runtime: opencode
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: rfhub-dev
+  runtime: opencode
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
 mcp_servers:
 - rf-hub
 - rfhub-dev
@@ -1388,20 +1424,23 @@ mcp_configs:
     transport: http
     registry: false
     headers:
-      X-Rfhub-Skills-Version: 0.10.0
+      X-Rfhub-Skills-Version: 0.11.0
     url: https://rfhub.kerpo.org/api/mcp
   rfhub-dev:
     name: rfhub-dev
     transport: http
     registry: false
     headers:
-      X-Rfhub-Skills-Version: 0.10.0
+      X-Rfhub-Skills-Version: 0.11.0
     url: http://127.0.0.1:2998/api/mcp
 mcp_target_servers:
   claude:
   - rf-hub
   - rfhub-dev
   cursor:
+  - rf-hub
+  - rfhub-dev
+  opencode:
   - rf-hub
   - rfhub-dev
 lsp_servers:
@@ -1492,6 +1531,7 @@ local_deployed_files:
 - .agents/skills/rfhub/evals/eval_queries.json
 - .agents/skills/rfhub/evals/evals.json
 - .agents/skills/rfhub/references/mcp-map.md
+- .claude/rules/rfhub-delivery-prechecks.md
 - .claude/rules/rfhub-failure-evidence.md
 - .claude/rules/rfhub-gherkin.md
 - .claude/rules/rfhub-leaf-suites.md
@@ -1566,16 +1606,17 @@ local_deployed_files:
 - .claude/skills/rfhub/evals/eval_queries.json
 - .claude/skills/rfhub/evals/evals.json
 - .claude/skills/rfhub/references/mcp-map.md
+- .cursor/rules/rfhub-delivery-prechecks.mdc
 - .cursor/rules/rfhub-failure-evidence.mdc
 - .cursor/rules/rfhub-gherkin.mdc
 - .cursor/rules/rfhub-leaf-suites.mdc
 - .cursor/rules/rfhub-stable-ids.mdc
 - .cursor/rules/rfhub-tag-placement.mdc
 local_deployed_file_hashes:
-  .agents/skills/rfhub-atdd/SKILL.md: sha256:f88d3d3310378614c4c0b8025c9a8e05190e26b85744fb845377daffb1e62b73
+  .agents/skills/rfhub-atdd/SKILL.md: sha256:d007dbe734b10568aac3acf822a0e609dfa8a1cd3e489b648e55c0f7b47ddc35
   .agents/skills/rfhub-atdd/evals/eval_queries.json: sha256:aafed9821ca4743ff4c334c693c386b5a9f3ef50f43f7baaa4fa5641b030881a
   .agents/skills/rfhub-atdd/evals/evals.json: sha256:8c2c732758c636c0a8f755b812ff87d5ea1265d247c20c031cf91ed937dc3b60
-  .agents/skills/rfhub-connect/SKILL.md: sha256:9510dc7e7bcbec74d9dd04a445efbfad53972f2297a9788183f49e0714b9d0ae
+  .agents/skills/rfhub-connect/SKILL.md: sha256:dc76fbb51ee01d3a1c3e7f76cf5cc0898840a684bd8f6b3775475f1d2fc2b57b
   .agents/skills/rfhub-connect/evals/eval_queries.json: sha256:222d64e67b01697f405b018da0efd32fe6fb96362475827bd384687af8de6cb6
   .agents/skills/rfhub-connect/evals/evals.json: sha256:750c17b96b3e776c2d4ab707d6cacac6bbb5f256e423638bcbe26b46a65ed3da
   .agents/skills/rfhub-connect/references/mcp-json.md: sha256:ab4654ca549da335788b6d3359b1a51c0ef9ec93872a981230919bebd263eb78
@@ -1591,7 +1632,7 @@ local_deployed_file_hashes:
   .agents/skills/rfhub-investigate/evals/evals.json: sha256:25d50152b92c723f4bb2c939e374cf0f09aabe9b8770cca6654d60cff2153826
   .agents/skills/rfhub-investigate/references/classification.md: sha256:4b549dea7b964e48505f0803093341fddcc1442b00d00796718a599d4475721f
   .agents/skills/rfhub-investigate/references/metrics.md: sha256:0d8f7d84717a0a6d3f156daa4f343d927a5df57dced6ac060133fde13691ad4b
-  .agents/skills/rfhub-queue/SKILL.md: sha256:dde056679ac66ffdab623cc98030bf095c1865b4b6b2ee7fe1561a7c182bfe51
+  .agents/skills/rfhub-queue/SKILL.md: sha256:255b69d2fddb4bdca279a20272ad3a2b805b9be51c1473ef368c207731e8abf9
   .agents/skills/rfhub-queue/evals/eval_queries.json: sha256:0864c9d2878e8a534ddf2a0275d6a023ea2f6d2a3f052ca5792a9a77971c9aa3
   .agents/skills/rfhub-queue/evals/evals.json: sha256:c5db8f0ac992b36d89d40b89fbf2f52d8ad177bd2d4571eedbce304d8b3d18d2
   .agents/skills/rfhub-queue/references/queue.md: sha256:8127fc47dcf4d4955ff762906d2e412fa64169863b98a6b123104f17bc7a6bef
@@ -1626,15 +1667,16 @@ local_deployed_file_hashes:
   .agents/skills/rfhub/evals/eval_queries.json: sha256:c34419c17474bb33f468a8f4a7efde90e86c944b84302ba43d13e17f9a8864fa
   .agents/skills/rfhub/evals/evals.json: sha256:81d2e0d6c6a431ac4461bad4e08d36b4fb55413051f4430882ae2d332268e77b
   .agents/skills/rfhub/references/mcp-map.md: sha256:56fc9d5a632267dc6c8543fab566cb2c1b38ed6749754967a31db3a7bc7eaafe
+  .claude/rules/rfhub-delivery-prechecks.md: sha256:377bcac479b22f2359e7d994ed3cb84586f23ad67519974294d243819ecf814d
   .claude/rules/rfhub-failure-evidence.md: sha256:6ad8f76873d699ed9e6961a6b6cf1838e8f2e1e4e99519b47cd1375ced4a5ef8
   .claude/rules/rfhub-gherkin.md: sha256:038de08d02a4b57d5e0c7295c1f88cc3a005ffd5a352473fef6cd4c09a523921
   .claude/rules/rfhub-leaf-suites.md: sha256:b06e1d81d6ae9ce3f3e5963d55b1361f1b2c371165386c47fb26666f35d23741
   .claude/rules/rfhub-stable-ids.md: sha256:36f8a0a859d69eb85461fce55966c38ab992c78d3e37b2457c94d4d7344bd6a1
   .claude/rules/rfhub-tag-placement.md: sha256:18fa6a74c087edd8778b30001ff0c082c654c142d540eb6b1af0b258a03678c7
-  .claude/skills/rfhub-atdd/SKILL.md: sha256:f88d3d3310378614c4c0b8025c9a8e05190e26b85744fb845377daffb1e62b73
+  .claude/skills/rfhub-atdd/SKILL.md: sha256:d007dbe734b10568aac3acf822a0e609dfa8a1cd3e489b648e55c0f7b47ddc35
   .claude/skills/rfhub-atdd/evals/eval_queries.json: sha256:aafed9821ca4743ff4c334c693c386b5a9f3ef50f43f7baaa4fa5641b030881a
   .claude/skills/rfhub-atdd/evals/evals.json: sha256:8c2c732758c636c0a8f755b812ff87d5ea1265d247c20c031cf91ed937dc3b60
-  .claude/skills/rfhub-connect/SKILL.md: sha256:9510dc7e7bcbec74d9dd04a445efbfad53972f2297a9788183f49e0714b9d0ae
+  .claude/skills/rfhub-connect/SKILL.md: sha256:dc76fbb51ee01d3a1c3e7f76cf5cc0898840a684bd8f6b3775475f1d2fc2b57b
   .claude/skills/rfhub-connect/evals/eval_queries.json: sha256:222d64e67b01697f405b018da0efd32fe6fb96362475827bd384687af8de6cb6
   .claude/skills/rfhub-connect/evals/evals.json: sha256:750c17b96b3e776c2d4ab707d6cacac6bbb5f256e423638bcbe26b46a65ed3da
   .claude/skills/rfhub-connect/references/mcp-json.md: sha256:ab4654ca549da335788b6d3359b1a51c0ef9ec93872a981230919bebd263eb78
@@ -1650,7 +1692,7 @@ local_deployed_file_hashes:
   .claude/skills/rfhub-investigate/evals/evals.json: sha256:25d50152b92c723f4bb2c939e374cf0f09aabe9b8770cca6654d60cff2153826
   .claude/skills/rfhub-investigate/references/classification.md: sha256:4b549dea7b964e48505f0803093341fddcc1442b00d00796718a599d4475721f
   .claude/skills/rfhub-investigate/references/metrics.md: sha256:0d8f7d84717a0a6d3f156daa4f343d927a5df57dced6ac060133fde13691ad4b
-  .claude/skills/rfhub-queue/SKILL.md: sha256:dde056679ac66ffdab623cc98030bf095c1865b4b6b2ee7fe1561a7c182bfe51
+  .claude/skills/rfhub-queue/SKILL.md: sha256:255b69d2fddb4bdca279a20272ad3a2b805b9be51c1473ef368c207731e8abf9
   .claude/skills/rfhub-queue/evals/eval_queries.json: sha256:0864c9d2878e8a534ddf2a0275d6a023ea2f6d2a3f052ca5792a9a77971c9aa3
   .claude/skills/rfhub-queue/evals/evals.json: sha256:c5db8f0ac992b36d89d40b89fbf2f52d8ad177bd2d4571eedbce304d8b3d18d2
   .claude/skills/rfhub-queue/references/queue.md: sha256:8127fc47dcf4d4955ff762906d2e412fa64169863b98a6b123104f17bc7a6bef
@@ -1685,6 +1727,7 @@ local_deployed_file_hashes:
   .claude/skills/rfhub/evals/eval_queries.json: sha256:c34419c17474bb33f468a8f4a7efde90e86c944b84302ba43d13e17f9a8864fa
   .claude/skills/rfhub/evals/evals.json: sha256:81d2e0d6c6a431ac4461bad4e08d36b4fb55413051f4430882ae2d332268e77b
   .claude/skills/rfhub/references/mcp-map.md: sha256:56fc9d5a632267dc6c8543fab566cb2c1b38ed6749754967a31db3a7bc7eaafe
+  .cursor/rules/rfhub-delivery-prechecks.mdc: sha256:90898f8e0518bfe6275f1704de82a7cd301ddc2fef3333d1b748a5f36597ad64
   .cursor/rules/rfhub-failure-evidence.mdc: sha256:e8b60a2baca2966c2f466b03f2be1e6ff44db2ae0e1786aae481b896665ccd10
   .cursor/rules/rfhub-gherkin.mdc: sha256:ffcc6affb871600313127787629270da753314ef38ef5caeef0f4b887a6070f9
   .cursor/rules/rfhub-leaf-suites.mdc: sha256:1d27ae6faa8d3b175af15f7a41f2849f8faa435725b72694561cf7545c492832
