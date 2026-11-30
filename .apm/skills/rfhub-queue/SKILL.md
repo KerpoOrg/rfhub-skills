@@ -68,7 +68,7 @@ Suite repos: same CLI — `rfhub auth login`, portable hub `envVariables`, then 
 
 1. If MCP is down, use **rfhub-connect** first.
 2. Resolve `project` (`project_id` UUID or configured name) and git `branch`. Optional `worktree`, or `environment`, if more than one orch matches.
-3. Confirm an orchestrator is online for that pair (`rfhub_projects` / live orch UI). Queue fails without one.
+3. Confirm an orchestrator is online for that pair (`rfhub_projects` / live orch UI) **before push**. Queue fails without one. Print the SUT URL and verify it is not production (`rfhub.kerpo.org`, `studiokanslia.fi`, or `*-git-main-*.vercel.app`)
 4. Choose selection (do **not** preserve array order):
 
    - Concrete leaves or parents: `suiteIds` as catalog `suite_id` UUIDs or longnames (`Synthetic.Smoke.Health`).
@@ -77,6 +77,8 @@ Suite repos: same CLI — `rfhub auth login`, portable hub `envVariables`, then 
    - Label: `tag` (e.g. `wave:wip`) — union of catalog static tags and Redis marks. Prefer `rfhub_tag_set` over committing suite tags in `.robot` files. The mark’s `tag` string must match the wave/`includeTags` label you will select. Mark the **suite** (`kind: suite`, catalog `suite_id`): cases in a leaf are usually interdependent. Mark `kind: test` only when the suite is partially WIP. Do **not** use Robot `--include <label>` alone for Redis marks (the label is not in the `.robot` file) — orch expands to suite/test ids; offline batch expands to identity `--include suite_id:` / `test_id:`.
    - Scheduling: `parallelism` (`serial` | `suite` | `testcase`, default `suite`) works on any selection and overrides the wave’s mode. Use `parallelism: "serial"` when units share a fixture — do **not** split the run into several queue calls.
    - Environment: `environment` (slug) — selects the orchestrator serving that environment and stamps the run; the orchestrator appends that environment’s `excludeTags` at launch. **Required** when several environments run the same `project`+`branch`.
+
+   **Production environment** (`rfhub.kerpo.org`) is for control-plane use only (batch-config, run upload, MCP). Do not select a production environment for SUT testing.
 
 5. Call `rfhub_queue`. **Always pass `gitSha`** (`git rev-parse HEAD` of the suite worktree you are validating). Without it the run cannot prove a commit for `rfhub_acceptance_gate` or **acceptance reports** (UI shows `no commit`; create refuses). Response `handle` is the batch `runId`. The response also echoes a per-unit `locks` array — that is only the `domain:name[:count]` tags **parsed** off the selection, not proof anything was acquired. Acquisition happens only for declared lock domains (see **rfhub-use-locks**); check `GET /api/agent/locks` for actual holders/waiters before narrating serialization.
 6. Track progress — **stream first; poll only as fallback**:
@@ -140,7 +142,7 @@ A project **acceptance definition** (see **rfhub-write-acceptance**) is the orde
    - A single batch `runId` is a **run record**, not an “acceptance report.”
    - `rfhub_acceptance_report_create` from ≥2 passed runs is a real hub report, but it is **not a substitute** for `rfhub_acceptance_run` when the user asked for the project's acceptance / PR gate / named criteria — those must use the definition's ordered waves.
    - An agent-written quality summary is never a project acceptance report.
-8. **Gate / infra failure → escalate.** If `rfhub_acceptance_run` fails to start, cannot reach the orch, returns network errors (`URLError`, unreachable), or finishes with `verdict: failed`, stop and report. Do **not** “prove” acceptance by pointing at other green focused runs or by creating a manual multi-run report from a subset. Fix the gate prerequisites or ask the user for an explicit override.
+8. **Gate / infra failure → escalate.** If `rfhub_acceptance_run` fails to start, cannot reach the orch, returns network errors (`URLError`, unreachable), finishes with `verdict: failed`, **or any wave batch is skipped/soft-skipped**, stop and report. **Skipped or soft-skipped runs = failed.** Soft-skip is an emergency-release mechanism only and needs Jouni's explicit permission. Do **not** “prove” acceptance by pointing at other green focused runs or by creating a manual multi-run report from a subset. Fix the gate prerequisites or ask the user for an explicit override.
 
 REST equivalents: `GET /api/agent/acceptances?project=…`, `POST /api/agent/acceptance-runs`, `GET /api/agent/acceptance-runs?groupId=…`, `GET /api/agent/acceptance-reports/{id}`.
 

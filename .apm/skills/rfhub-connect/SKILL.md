@@ -142,4 +142,4 @@ Details: [references/mcp-json.md](references/mcp-json.md).
 - A plain `apm install` reconciles declared MCP entries: the package's `rf-hub` (or your override in `apm.yml`) survives, while undeclared MCP entries are removed. Keep an override in `apm.yml` so it is not dropped.
 - Do not copy `mcp/server.mjs` into the suite repo.
 - Anonymous hub **UI** does not replace MCP; agent/queue/metrics need an authenticated session or token.
-- Missing or stale `X-Rfhub-Skills-Version` → hub warns on initialize; behind pins also prefix `tools/call` content until you update skills.
+- Missing or stale `X-Rfhub-Skills-Version` → hub warns on initialize; behind pins are reported in `_meta.rfhub/skillsVersionWarning` and console.warn until you update skills.

@@ -7,7 +7,7 @@ description: >-
   first", "write the failing acceptance test first", "red then implement",
   "acceptance test driven development", "implement issue N test first",
   "implement issue N, and deliver pr", "roll it out to acceptance
-  environment", "roll it out to production". Composes the outer double loop
+  environment". Composes the outer double loop
   around TDD: acceptance cases RED first, SUT implemented with TDD as the
   inner loop, the same hub handle rerun until the acceptance cases pass with
   commit-bound evidence; the delivery wording sets the horizon and is never
@@ -39,7 +39,7 @@ Double-loop, test-first development where the **outer loop is a hub acceptance s
   - **Run record** — one batch `runId` / handle digest. Never call it an “acceptance report.”
   - **Manual / quality writeup** — agent-authored summary of green runs. Not a project acceptance report.
   - **Acceptance report** — hub artifact from `rfhub_acceptance_report_create` or auto-created by `rfhub_acceptance_run`.
-  - **Acceptance gate / full acceptance** — `rfhub_acceptance_run` for the project's required definition slug (e.g. `acceptance`, `pr`, or a wave-backed gate like `wave:ui` when that *is* the definition), polled to `merged` with `report.verdict`. This is the only proof for acceptance/production horizons and for claiming “acceptance green.”
+  - **Acceptance gate / full acceptance** — `rfhub_acceptance_run` for the project's required definition slug (e.g. `acceptance`, `pr`, or a wave-backed gate like `wave:ui` when that *is* the definition), polled to `merged` with `report.verdict`. This is the only proof for acceptance horizons and for claiming “acceptance green.”
 
 ## Delivery horizon — the wording decides
 
@@ -50,7 +50,8 @@ Read the **delivery wording** in the user's ask; it defines where the loop stops
 | "implement issue #N" / "make the acceptance test pass" | Formulate → RED → inner TDD → handle green. Report and stop. |
 | "…and deliver pr" | Above, then: commit(s) referencing the issue, push, open PR. Do not merge unless told. |
 | "…and roll it out to acceptance environment" | Above, then: queue the project **wave/environment for accpt** with the final `gitSha` and show acceptance evidence (gate green). |
-| "…roll it out to production" | Above tiers, then: prod environment with its own gates. Explicit "production" wording only — "acceptance" is never prod. |
+
+**Production is never the SUT.** Control-plane use of `https://rfhub.kerpo.org` is allowed; automated testing against production is not. Production deployment requires Jouni's explicit written permission on a posted Test Plan — a suggestion, question, or "continue" is not permission.
 
 If the wording is ambiguous ("ship it"), stop at the last completed tier and ask. Each tier boundary is a natural checkpoint for the user to say "go on".
 
@@ -58,8 +59,10 @@ If the wording is ambiguous ("ship it"), stop at the last completed tier and ask
 
 ### Phase 0 — Preflight (environment must be runnable before any edit)
 
+**Checkout freshness first:** Verify this worktree is not stale relative to `origin/main` (see start-of-card check S1 in `rfhub-delivery-prechecks`).
+
 1. Confirm hub access (**rfhub-connect** first if MCP is down).
-2. Confirm control-plane login (`rfhub auth login` / MCP) and that the **product SUT** for this checkout is up — Phase 3 WIP RED uses offline `rfhub batch`, which does not start a SUT or require orch.
+2. Confirm control-plane login (`rfhub auth login` / MCP) and that the **product SUT** for this checkout is up — Phase 3 WIP RED uses offline `rfhub batch`, which does not start a SUT or require orch. **Production is not the SUT** — verify `HUB_BASE` is not `https://rfhub.kerpo.org`, `https://studiokanslia.fi`, or a production-like `*-git-main-*.vercel.app` alias before any acceptance run.
 3. If the SUT needs a local stack or other dev services to execute, start and verify them now.
 4. If any of the above cannot be satisfied, **stop before touching repository files**: report what's missing (no hub access, no credentials, SUT down) and ask the user, or fix the environment first. Formulating specs or editing sources against an environment that cannot run them only defers the failure to Phase 3.
 
@@ -85,27 +88,28 @@ If the wording is ambiguous ("ship it"), stop at the last completed tier and ask
 
 ### Phase 3 — RED on the hub
 
-1. Mark the formulated leaf with Redis (`rfhub_tag_set`, `kind: suite`, tag matching the WIP wave include label — often `wave:wip`). Run **only that WIP scope** offline against the local SUT: `rfhub batch "<Project>" wip ./suites` after SUT up. Bare `wip` ≡ `acceptance:wip`. **Do not** stand up orch / `rfhub_queue` just for WIP RED.
+1. Mark the formulated leaf with Redis (`rfhub_tag_set`, `kind: suite`, tag matching the WIP wave include label — often `wave:wip`). **Commit first** (`git add` + commit, `git status --porcelain` empty), then run **only that WIP scope** offline against the local SUT: `rfhub batch "<Project>" wip ./suites` after SUT up. Bare `wip` ≡ `acceptance:wip`. Record `gitSha` equals `git rev-parse HEAD`. **Do not** stand up orch / `rfhub_queue` just for WIP RED.
 2. Verify red **for the right reason** with **rfhub-investigate** (`rfhub_run_log`, excerpts first). Catalog/harness errors are not red — fix the harness first; still no SUT code.
 3. This gate is mandatory: **no implementation before red is confirmed.** An implementation before a failing acceptance test is not ATDD.
 
 ### Phase 4 — Inner loop to green
 
 1. Pick the first red acceptance case. Implement test-first with **kerpo-tdd**: unit red→green→refactor inside the SUT, minutes-level cadence.
-2. After each inner-loop increment, **re-run offline batch** for the WIP acceptance (`rfhub batch … wip`) or, if already on an orch handle, `rfhub_rerun` into that handle — never invent a new orch queue per iteration for WIP dogfood.
+2. After each inner-loop increment, **commit first** (`git add` + commit, `git status --porcelain` empty), then **re-run offline batch** for the WIP acceptance (`rfhub batch … wip`) or, if already on an orch handle, `rfhub_rerun` into that handle — never invent a new orch queue per iteration for WIP dogfood. Record that `gitSha` equals `git rev-parse HEAD`.
 3. If red persists, use the **rfhub-fixloop** discipline: one fix class per iteration, budget per `test_id`, honest park rather than rerun-to-see-if-it-goes-away.
 4. Green case → next red case (process gate). Park with Redis WIP mark + a one-line report rather than drifting the spec.
 
-### Phase 5 — Confirm (Demo / Done)
+### Phase 5 — Confirm and hand-off
 
 1. All formulated cases green on the same `gitSha`; `rfhub_batch` `pending` empty. Record that **exact final `gitSha`** (`git rev-parse HEAD`) and keep it in every later claim.
 2. Remove the `wip` mark. Pass `gitSha` on everything — evidence is commit-bound.
 3. **Track the required gate scope** for this horizon (definition slug and environment from AGENTS.md / project docs / user wording — e.g. `pr` vs default `acceptance`, or the wave the project names as the gate). Quote slug + environment + `gitSha` whenever you claim the gate.
-4. **If the horizon is acceptance/production** (or the user asked for an “acceptance-tested” delivery past formulated-case green): run **rfhub-queue**'s “Running acceptance” flow for that **required definition** on the final `gitSha`. Require `report.verdict: passed` from that gate. Do **not** treat focused leaf/case greens, a single run record, a hand-picked wave/`suiteIds` batch, or a manually written quality summary as the gate. A multi-run `rfhub_acceptance_report_create` from focused development runs is also not a substitute when the project has a named acceptance definition — use `rfhub_acceptance_run`.
-5. **If the gate is red, unreachable, or blocked** (failed verdict, missing orchestrator, `URLError` / network unreachable, empty WIP scope, no definition): **stop and escalate**. Classify per **rfhub-investigate**. Do not invent alternate evidence, do not reopen focused runs as “close enough,” and do not proceed to merge or production.
-6. **Merge and production are blocked** unless the final `gitSha` has green evidence for the required gate, **or** the user explicitly overrides the gate in this conversation. Do not merge or roll out on focused-run confidence alone.
-7. **If the horizon is PR** (without acceptance/production wording): after formulated-case green confirmation, deliver the PR (issue-linked, checklist/implementation-notes conventions apply). Do not merge unless told. If the user asked for an “acceptance-tested PR,” treat the project's PR acceptance definition as the required gate (step 4) before claiming the PR is acceptance-tested.
-8. End in an explicit state: green (gate or formulated-case evidence named correctly), PR opened, environment rolled out, `wip`-marked, or escalated. Never silent.
+4. **If the horizon is acceptance** (or the user asked for an “acceptance-tested” delivery past formulated-case green): run **rfhub-queue**'s “Running acceptance” flow for that **required definition** on the final `gitSha`. Require `report.verdict: passed` from that gate. Do **not** treat focused leaf/case greens, a single run record, a hand-picked wave/`suiteIds` batch, or a manually written quality summary as the gate. A multi-run `rfhub_acceptance_report_create` from focused development runs is also not a substitute when the project has a named acceptance definition — use `rfhub_acceptance_run`.
+5. **If the gate is red, unreachable, or blocked** (failed verdict, missing orchestrator, `URLError` / network unreachable, empty WIP scope, no definition, **skipped/soft-skipped run**): **stop and escalate**. Classify per **rfhub-investigate**. Do not invent alternate evidence, do not reopen focused runs as "close enough," and do not proceed to merge. **A skipped or soft-skipped PR gate = failed.** Soft-skip is an emergency-release mechanism only and needs Jouni's separate, explicit permission on that card.
+6. **Before push:** confirm orchestrator is online for `project` + this branch + environment (orchestrator heartbeat / `rfhub_projects` / live orch UI). SUT URL printed and checked — production is not the SUT. If orch is down or identity is wrong: no push, `needs-jouni`, stop.
+7. **Merge is blocked** unless the final `gitSha` has green evidence for the required gate (not skipped, not soft-skipped), **or** Jouni explicitly approves a gate override with a specific approval phrase on a posted Test Plan. "Continue," a suggestion, or a question is not approval. Do not merge or roll out on focused-run confidence alone.
+8. **If the horizon is PR** (without acceptance wording): after formulated-case green confirmation and orch check (step 6), deliver the PR (issue-linked, checklist/implementation-notes conventions apply). Do not merge unless told. If the user asked for an "acceptance-tested PR," treat the project's PR acceptance definition as the required gate (step 4) before claiming the PR is acceptance-tested.
+9. End in an explicit state: green (gate or formulated-case evidence named correctly), PR opened, environment rolled out, `wip`-marked, or escalated. Never silent. **Never claim Done or released** — only Jouni moves cards to Done after release gate green + `vX.Y.Z` retag.
 
 ## Running fast — only the code path
 
@@ -114,7 +118,7 @@ The hub makes a slow ATDD loop fast; keep the executed set minimal:
 - **Iteration reruns** — `rfhub_rerun` with just the touched leaves' `suiteIds`, or `testIds` for a single case. Do not rerun the whole wave while developing.
 - **Single case** — `testIds` include of only the case in the code path; this is exactly what `parallelism: testcase` is for.
 - **Parallel suites** — independent leaves can run as `parallelism: suite`; concurrent cases inside one leaf share the executor, so keep leaves small.
-- **Full catalog only at tier boundaries** — the acceptance/production confirmation (or an `all: true` / wave queue for the gate) runs the wide selection once, at the final `gitSha`, not per iteration.
+- **Full catalog only at tier boundaries** — the acceptance confirmation (or an `all: true` / wave queue for the gate) runs the wide selection once, at the final `gitSha`, not per iteration.
 - Fast inner loop first: cheap unit TDD locally, then a hub rerun only when an increment could change acceptance behavior.
 
 ## Invariants
@@ -122,7 +126,7 @@ The hub makes a slow ATDD loop fast; keep the executed set minimal:
 - **One handle per acceptance case.** Reruns overlay; new queues are new evidence. Pass `gitSha` on any new queue.
 - **Spec before code.** Red confirmation gates all implementation.
 - **Unit tests are never the outer loop.** An issue's test strategy that defers or prescribes a different test layer does not change the gate: acceptance cases are always formulated and confirmed red on the hub first. If hub coverage is deferred or impossible, ask the user or park explicitly — never swap unit TDD in as the outer loop.
-- **Focused runs are never full acceptance.** A green leaf/`testIds` regression does not satisfy an acceptance/production horizon or an “acceptance-tested” claim. Only the required `rfhub_acceptance_run` (or an explicit user override) does.
+- **Focused runs are never full acceptance.** A green leaf/`testIds` regression does not satisfy an acceptance horizon or an “acceptance-tested” claim. Only the required `rfhub_acceptance_run` (or an explicit user override) does.
 - **Name evidence correctly.** A run record is not an acceptance report. A manual/quality writeup is not a project acceptance report. Do not narrate either as gate green.
 - **Infra and gate failures block delivery.** Orchestrator / network / harness / missing-definition failures stay blockers — escalate; never switch to an alternate evidence strategy.
 - **Final `gitSha` + gate scope are mandatory** on every acceptance/merge/production claim. If either is missing, you do not have proof.
