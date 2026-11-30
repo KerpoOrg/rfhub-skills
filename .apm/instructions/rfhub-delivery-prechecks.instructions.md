@@ -1,5 +1,5 @@
 ---
-description: Pre-checks for RF Hub card delivery — start-of-card, WIP gates, before-Review, and role split (plan vs impl)
+description: Pre-checks for RF Hub card delivery — start-of-card, WIP gates, before-Review, role split, and OPS-11 OpenCode agent limits
 applyTo: "**/*"
 ---
 
@@ -18,6 +18,39 @@ Agents `opencode-plan` and `opencode-impl` do not exist yet. Until they do, the 
 - A suggestion, a question, or "continue after timeout" is not approval.
 - Then it runs every start-of-card and before-Review check below.
 - It still must not move a card to Done or treat merge as released.
+
+## OPS-11: OpenCode agent limits (production safety and namespace protection)
+
+### Production environment protection
+
+Production `https://rfhub.kerpo.org` and `https://studiokanslia.fi` are never test targets (already enforced in S4). Additional OPS-11 requirements:
+
+**Mutating MCP operations:** Create, update, or delete operations via `https://rfhub.kerpo.org/api/mcp` require explicit confirmation from Jouni before execution. Ask first; do not proceed on inference. Read operations, batch-config, and run-record upload remain allowed per S4's control-plane exception.
+
+### rfhub-sut-main namespace protection
+
+The `rfhub-sut-main` Kubernetes namespace and its ingress (e.g. `https://rfhub-sut-main.kerpo.org`) are off-limits without explicit permission from Jouni:
+
+- Do not run tests, jobs, restarts, image pins, `helm` commands, `kubectl` commands, acceptance runs, or "quick checks" against that namespace or its ingress.
+- Do not rerun or modify the main `release_gate` without Jouni asking for that specific change through Git/PR.
+- Status/health read operations (e.g. `kubectl get pods`, checking ingress `/health`) are allowed **only** when Jouni has explicitly requested an investigation of that environment. Even then, reads are limited to diagnostics — no test runs, no gate reruns.
+
+### GitOps enforcement
+
+All cluster changes go through GitOps:
+
+- No `kubectl apply`, `kubectl delete`, `kubectl patch`, `kubectl scale`, `helm install`, `helm upgrade`, `helm uninstall`, or `helm rollback`.
+- Submit a PR to the KerpoOrg/k3s-multipass repository, then let Argo CD apply the change.
+- Read-only Kubernetes inspection (`kubectl get`, `kubectl describe`, `kubectl logs`) and read-only Helm operations (`helm template`, `helm lint`) are allowed only against a local or explicitly named non-production context, never against `rfhub-sut-main` or production.
+- `opencode-plan` and all agents operating in planning mode may use read-only git commands only: `git status`, `git diff`, `git log`, `git show`, `git rev-parse`, `git fetch`, `ls`, `rg`, `grep`.
+
+### Secret and credential protection
+
+Agents must not read, print, or log secrets or credential files:
+
+- Do not read or display: `*.env` (except `*.env.example`), `*secret*`, `*credential*`, `*.key`, `*.pem`, `*token*`, `mcp.json`, `opencode.jsonc`, vault/key files, or any path under a `secrets/` directory.
+- If a command would dump secret values, stop and report the conflict instead of proceeding.
+- Never paste secret values into the board, a PR description, PR comments, or chat transcripts.
 
 ## Start-of-card checks
 
